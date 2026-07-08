@@ -2,38 +2,38 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 @layer components {
-  .heading-primary {
-    @apply text-[24px] font-bold text-white;
-    font-family: 'League Spartan', sans-serif;
-  }
-  .buttonMenu {
-    @apply font-light bg-none border-white border-1 text-white py-[8px] flex justify-around items-center text-[18px];  
-    font-family: Roboto
-  }
-  .contextMenu {
-    @apply font-light bg-none text-white flex justify-around items-center text-[18px];  
-    font-family: Roboto
-  }
-  .clickableSize30 {
-    @apply hover:cursor-pointer
-    
-  }
-  .checkbox {
-    @apply appearance-none w-[17px] h-[17px] border-2 border-white rounded-md bg-transparent mr-[6px] cursor-pointer;
+.heading-primary {
+  @apply text-[24px] font-bold text-white;
+  font-family: 'League Spartan', sans-serif;
+}
+.buttonMenu {
+  @apply font-light bg-none border-white border-1 text-white py-[8px] flex justify-around items-center text-[18px];  
+  font-family: Roboto
+}
+.contextMenu {
+  @apply font-light bg-none text-white flex justify-around items-center text-[18px];  
+  font-family: Roboto
+}
+.clickableSize30 {
+  @apply hover:cursor-pointer
+  
+}
+.checkbox {
+  @apply appearance-none w-[17px] h-[17px] border-2 border-white rounded-md bg-transparent mr-[6px] cursor-pointer;
 }
 
 .checkbox:checked {
-    @apply border-[#92CC0D];
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg' stroke='%23ffffff' stroke-width='2.4'%3E%3Cpath d='M5 14L8.23309 16.4248C8.66178 16.7463 9.26772 16.6728 9.60705 16.2581L18 6' stroke='%23ffffff' stroke-linecap='round'/%3E%3C/svg%3E")
+  @apply border-[#92CC0D];
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg' stroke='%23ffffff' stroke-width='2.4'%3E%3Cpath d='M5 14L8.23309 16.4248C8.66178 16.7463 9.26772 16.6728 9.60705 16.2581L18 6' stroke='%23ffffff' stroke-linecap='round'/%3E%3C/svg%3E")
 }
 
 .checkbox:checked::after {
-    @apply text-[#92CC0D] text-sm flex items-center justify-center w-full h-full;
+  @apply text-[#92CC0D] text-sm flex items-center justify-center w-full h-full;
 }
-  .formInput {
-    @apply text-[20px] px-[20px] rounded-[44px] w-[342px] h-[50px] outline-none;
-    font-family: Roboto
-  }
+.formInput {
+  @apply text-[20px] px-[20px] rounded-[44px] w-[342px] h-[50px] outline-none;
+  font-family: Roboto
+}
 }
 #root {
   width: 1920px;
@@ -51,14 +51,23 @@ body {
   background-color: #111111;
 }
 .portalRoot{
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #1a1919d0;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index: 999;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #1a1919d0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index: 999;
+}
+p {
+  user-select:none
+}
+select.formInput option {
+  max-height: 150px;
+  overflow-y: auto;
+  background-color: #111111;
+  color:white
 }

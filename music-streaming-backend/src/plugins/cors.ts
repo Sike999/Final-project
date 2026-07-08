@@ -4,7 +4,7 @@ import cors, {type FastifyCorsOptions} from '@fastify/cors'
 
 export default fp<FastifyCorsOptions>(async(instance) => {
   instance.register(cors, {
-    origin: 'http://localhost:5173',
+    origin: process.env.CORS_ORIGIN,
     methods: [
       'GET',
       'HEAD',

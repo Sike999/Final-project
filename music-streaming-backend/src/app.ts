@@ -1,6 +1,6 @@
 import * as path from 'node:path'
 import AutoLoad, { type AutoloadPluginOptions } from '@fastify/autoload'
-import { type FastifyPluginAsync } from 'fastify'
+import { type FastifyPluginAsync, type FastifyError } from 'fastify'
 import { fileURLToPath } from 'node:url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -36,6 +36,21 @@ const app: FastifyPluginAsync<AppOptions> = async (
     options: opts,
     forceESM: true
   })
+
+  fastify.setErrorHandler((error: FastifyError, request, reply) => {
+      request.log.error({
+          error: error.message,
+          stack: error.stack,
+          statusCode: error.statusCode,
+          validation: error.validation,
+      });
+      reply.status(error.statusCode || 500).send({
+          error: error.message,
+          statusCode: error.statusCode,
+          validation: error.validation,
+      });
+  });
+
 }
 
 

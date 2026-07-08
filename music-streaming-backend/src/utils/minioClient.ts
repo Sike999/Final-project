@@ -1,0 +1,49 @@
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import crypto from 'crypto'
+
+const minioClient = new S3Client({
+    region: 'us-east-1',
+    endpoint: `http://${process.env.MINIO_ENDPOINT || 'localhost'}`,
+    credentials: {
+        accessKeyId: process.env.MINIO_ACCESS_KEY || '',
+        secretAccessKey: process.env.MINIO_SECRET_KEY || '',
+    },
+    forcePathStyle: true,
+});
+
+const BUCKET_NAME = process.env.MINIO_BUCKET
+
+export async function uploadFile(file: Buffer, fileName: string, contentType: string, folder: string = 'avatars'): Promise<string> {
+    const key = `${folder}/${crypto.randomUUID()}-${fileName}`
+
+    const command = new PutObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: key,
+        Body: file,
+        ContentType: contentType,
+    });
+
+    await minioClient.send(command)
+
+    return `/${BUCKET_NAME}/${key}`
+}
+
+export async function deleteFile(key: string): Promise<void> {
+    const command = new DeleteObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: key,
+    });
+
+    await minioClient.send(command)
+}
+
+export async function getSignedFileUrl(key: string, expiresIn: number = 3600 * 24 * 7): Promise<string> {
+    const command = new GetObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: key,
+    });
+    return getSignedUrl(minioClient, command, { expiresIn })
+}
+
+export { minioClient };

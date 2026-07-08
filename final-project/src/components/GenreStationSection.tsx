@@ -1,13 +1,13 @@
-import GenreStationCover from "./GenreStationCover"
+import { AlbumCover } from "./AlbumCover"
 import { useEffect, useState } from "react"
 import { getGenreImages } from "../api"
 import type { genreImages } from "../types"
+
 export default function GenreStationSection() {
     const [imgs, setImgs] = useState<Array<genreImages>>([])
     useEffect(() => {
         getGenreImages().then(res => {
             setImgs(res)
-            console.log(res)
         })
     },[])
     return (
@@ -15,7 +15,7 @@ export default function GenreStationSection() {
                 {imgs.length === 0 ? (<div>Loading...</div>) : (
                 <>
                 <div className="flex justify-between">
-                <GenreStationCover key={imgs[0].genre} genre={imgs[0].genre} url={imgs[0].url}/>
+                <AlbumCover urlPrefix={import.meta.env.VITE_API_URL} width='356px' height="356px" key={imgs[0].genre} text={imgs[0].genre} url={imgs[0].url}/>
                     <div>
                         <p className="text-white font-black text-6xl">
                             GENRE STATION
@@ -24,11 +24,11 @@ export default function GenreStationSection() {
                             EXPLORE YOUR GENRE
                         </p>
                     </div>
-                <GenreStationCover key={imgs[1].genre} genre={imgs[1].genre} url={imgs[1].url}/>
+                <AlbumCover urlPrefix={import.meta.env.VITE_API_URL} width='356px' height="356px" key={imgs[1].genre} text={imgs[1].genre} url={imgs[1].url}/>
                 </div>
                 <div className="flex justify-between">
                 {imgs.slice(2).map((img) => (
-                        <GenreStationCover key={img.genre} genre={img.genre} url={img.url}/>
+                        <AlbumCover urlPrefix={import.meta.env.VITE_API_URL} width='356px' height="356px" key={img.genre} text={img.genre} url={img.url}/>
                 ))}
                 </div>
                 </>)}

@@ -3,7 +3,7 @@ import { FaGithub } from "react-icons/fa";
 import { useState } from "react";
 import Tooltip from "../ui/tooltip";
 import { useRef, useCallback } from "react";
-import ActionButton from "../ui/buttons/Action";
+import { ActionButton}  from "../ui/buttons/Action";
 export default function Footer() {
     const [show,setShow] = useState(false)
     const parentRef = useRef(null)

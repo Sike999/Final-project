@@ -33,6 +33,7 @@ model User {
     listeningHistory ListeningHistory[]
     participants Participant[]
     token UserRefreshTokens[]
+    featuredTracks TrackArtist[]
 }
 
 model Track {
@@ -50,10 +51,24 @@ model Track {
     @@map("tracks")
 
     uploadedBy User @relation(fields: [uploadedById], references: [id])
+
+    artists TrackArtist[]
     playlists PlaylistOnTracks[]
     likes Likes[]
     listeningHistory ListeningHistory[]
     syncRooms SyncRoom[]
+}
+
+model TrackArtist {
+    trackId   Int @map("track_id")
+    artistId  Int @map("artist_id")
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+    track Track @relation(fields: [trackId], references: [id])
+    artist User @relation(fields: [artistId], references: [id])
+
+    @@id([trackId, artistId])
+    @@map("track_artists")
 }
 
 model Playlist {
