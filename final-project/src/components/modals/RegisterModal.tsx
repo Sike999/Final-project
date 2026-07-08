@@ -1,14 +1,14 @@
 import { IoCloseOutline } from "react-icons/io5";
-import { useCallback, useRef, useState } from "react";
+import { useCallback } from "react";
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from "../../hooks/useAuth";
 import { type RegisterFormData,registerSchema } from "../../schemas/authSchemas";
-import Tooltip from "../../ui/tooltip";
+import { Link } from "react-router-dom";
+
 export default function RegisterModal({ onClose } : { onClose:() => void }) { 
-    const { register:regUser, error:servError, loading, } = useAuth()
-    const [ show, setShow ] = useState<boolean>(false)
-    const errorsParentRef = useRef<HTMLDivElement | null>(null)
+    const { register:regUser, loading, } = useAuth()
+
     const {
         register,
         handleSubmit,
@@ -25,30 +25,23 @@ export default function RegisterModal({ onClose } : { onClose:() => void }) {
         },
     })
 
-    const artistChecked = watch('role');
+    const artistChecked = watch('role')
 
     const submit = useCallback(async (data: RegisterFormData) => {
-        const role = data.role ? 'artist' : 'listener';
+        const role = data.role ? 'artist' : 'listener'
         try {
             await regUser(data.email,data.name,data.password,role,data.nickname)
             reset()
             onClose()
         } 
-        catch(err) {
-            servError?.forEach((err) => {
-                setError('root.serverError',{message:err})
-            })
-            
+        catch(err: any) {
+            const errorMessage = err.response?.data?.error || 'Registration failed'
+            setError('root.serverError', { message: errorMessage })
         }   
     },[reset,setError])
     return (
         <form onSubmit={handleSubmit(submit)}>
-        <div className="max-w-[506px] bg-[#92CC0D]/45 flex flex-col items-center justify-center gap-[14px] border-1 border-white px-[70px] py-[20px]" ref={errorsParentRef}>
-            {show && (
-                servError?.map((err) => (
-                    <Tooltip show={show} text={err} tailwindStyles="bg-[#de3c47] w-[120px] h-[30px] border-1 border-[#a60813] rounded-[20px] text-white flex items-center justify-center absolute bottom-12" setShow={setShow} parentRef={errorsParentRef} />
-                ))
-            )}
+        <div className="max-w-[506px] bg-[#92CC0D]/45 flex flex-col items-center justify-center gap-[14px] border-1 border-white px-[70px] py-[20px]" >
             
             <IoCloseOutline size={36} onClick={onClose} color="white" className="ml-[410px] hover:cursor-pointer"/>
 
@@ -100,9 +93,12 @@ export default function RegisterModal({ onClose } : { onClose:() => void }) {
                     {errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
                 <p className="text-white font-roboto ">I am an artist</p>
             </div>
-            <a><p className="text-white font-roboto underline hover:cursor-pointer">
-                Sign in {/* В СТЕЙТ МЕНЕДЖЕР НАЗНАЧИТЬ МОДАЛКУ ДРУГУЮ */}
-            </p></a>
+
+            {errors.root?.serverError && (<p className="text-red-500 text-sm">{errors.root.serverError.message}</p>)}
+
+            <Link to={'/login'}><p className="text-white font-roboto underline hover:cursor-pointer">
+                Sign in
+            </p></Link>
         </div>
         </form>
     )

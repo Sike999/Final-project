@@ -2,7 +2,7 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "types":["node"],
+    "types":["node", "@fastify/multipart"],
     "sourceMap": true,    
     "target": "esnext",
     "module": "nodenext",

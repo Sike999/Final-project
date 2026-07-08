@@ -2,8 +2,13 @@ import { createBrowserRouter } from "react-router-dom";
 import RootLayout from "../components/layout/RootLayout";
 import Main from '../pages/Main'
 import NotFoundPage from "../pages/NotFoundPage";
-import Profile from "../components/Profile";
+import Profile from "../pages/Profile";
+import AddAlbumModal from "../components/modals/AddAlbumModal";
+import AddTrackModal from "../components/modals/AddTrackModal";
+import Portal from "../components/Portal";
+
 export const router = createBrowserRouter([
+    
     {
         path: '/',
         element: <RootLayout />,
@@ -30,7 +35,11 @@ export const router = createBrowserRouter([
             path:'profile',
             element: (
                 <Profile />
-            )
+            ),
+            children: [
+                { path: 'addTrack', element: <Portal onClose={() => {}}> <AddTrackModal /> </Portal> },
+                { path: 'addAlbum', element: <Portal onClose={() => {}}> <AddAlbumModal /> </Portal> },
+            ],
         },
         {
             path: 'artist',
@@ -66,9 +75,9 @@ export const router = createBrowserRouter([
             }
             ]
         },
+        ],},
         {
-        path: '*',
-        element: <NotFoundPage />
-        },]
-    },
+            path: '*',
+            element: <NotFoundPage />
+        }
 ])

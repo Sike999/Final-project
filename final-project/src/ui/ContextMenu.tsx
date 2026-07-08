@@ -1,10 +1,10 @@
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, type ReactElement } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 
 
 
-export default function ContextMenu({ show, setShow, parentRef, tailwindStyles, children } : { children:ReactElement[], tailwindStyles:string, show:boolean, setShow:React.Dispatch<React.SetStateAction<boolean>>, parentRef:React.RefObject<HTMLElement>}) {
-
+export default function ContextMenu({ show, setShow, parentRef, tailwindStyles, children } : { children:ReactNode, tailwindStyles:string, show:boolean, setShow:React.Dispatch<React.SetStateAction<boolean>>, parentRef:React.RefObject<HTMLElement> | React.RefObject<null>}) {
+    if (!parentRef.current) return null
     if (!show) {
         return null
     }
@@ -27,6 +27,6 @@ export default function ContextMenu({ show, setShow, parentRef, tailwindStyles, 
         <div className={tailwindStyles}>
             {children}
         </div>,
-        parentRef.current
+        parentRef.current!
     );
 }

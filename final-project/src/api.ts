@@ -1,5 +1,5 @@
 import axios, {type InternalAxiosRequestConfig } from "axios";
-import { type RefreshResponse, type AuthResponse, type Role } from "./types";
+import { type RefreshResponse, type AuthResponse, type Role, type AlbumData } from "./types";
 export const api = axios.create({
     baseURL: 'http://localhost:3000',
     withCredentials: true
@@ -80,3 +80,30 @@ export const authApi = {
 
   getProfile: () => api.get('/auth/profile'),
 };
+
+
+export const userApi = {
+  setAvatar: (formData: FormData) => api.post('/users/avatar', formData),
+  setProfileCover: (formData: FormData) => api.post('/users/profileCover', formData),
+  resetName: (name: string) => api.post('/users/rename', { name }),
+  addAlbum: (formData: FormData) => api.post('/users/addAlbum', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    }
+  }),
+  addTrack: (formData: FormData) => api.post('/users/addTrack', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    }
+  }),
+  getTotalPlays: (artistId: number) => api.get(`/users/${artistId}/total-plays`),
+}
+
+export const playlistApi = {
+  fetchPlaylists: (id: number) => api.get(`/playlists/${id}`),
+  fetchUserTracksByPlaylist: (userId:number, playlistId: number) => api.get(`/playlists/${userId}/${playlistId}`)
+}
+
+export const trackApi = {
+  fetchTracksByLimit: (userId: number, page: number | 'all') => api.get(`/tracks/${userId}?page=${page}`),
+}

@@ -1,0 +1,7 @@
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
+<svg width="800px" height="800px" viewBox="0 0 64 64" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000">
+<g id="SVGRepo_bgCarrier" stroke-width="0"/>
+<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="SVGRepo_iconCarrier"> <title>Disc</title> <desc>Created with Sketch.</desc> <defs> </defs> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <g id="Disc" sketch:type="MSLayerGroup" transform="translate(1.000000, 1.000000)" stroke="#00a321" stroke-width="2"> <circle id="Oval" sketch:type="MSShapeGroup" cx="31" cy="31" r="31"> </circle> <circle id="Oval" sketch:type="MSShapeGroup" cx="31" cy="31" r="9"> </circle> <circle id="Oval" sketch:type="MSShapeGroup" cx="31" cy="31" r="3"> </circle> <path d="M31,55 C17.7,55 7,44.3 7,31" id="Shape" sketch:type="MSShapeGroup"> </path> <path d="M31,7 C44.3,7 55,17.7 55,31" id="Shape" sketch:type="MSShapeGroup"> </path> <path d="M31,49 C21.1,49 13,40.9 13,31" id="Shape" sketch:type="MSShapeGroup"> </path> <path d="M31,13 C40.9,13 49,21.1 49,31" id="Shape" sketch:type="MSShapeGroup"> </path> </g> </g> </g>
+</svg>

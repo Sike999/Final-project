@@ -2,7 +2,6 @@ import prismaClient from "../prismaClient.ts";
 import { Role, } from "@prisma/client";
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcrypt'
-import { verify } from "node:crypto";
 export type CreateUserInput = Omit<Prisma.UserCreateInput, 'id' | 'createdAt' | 'updatedAt'>;
 
 export interface RefreshTokenRecord {
@@ -73,7 +72,7 @@ export function createUserRepository() {
             })
             return user.id
             }
-            catch(err) {
+            catch(err: any) {
                 if (err.code === "P2025") return null
                 throw err
             }
@@ -85,7 +84,7 @@ export function createUserRepository() {
             })
             return true
             }
-            catch(err) {
+            catch(err: any) {
                 if (err.code === "P2025") return null
                 throw err
             }
@@ -110,6 +109,13 @@ export function createUserRepository() {
             })
             return count > 0
         },
+
+        async findUserByNickname (nickname: string) {
+            const user = await prismaClient.user.findFirst({
+                where: { nickname: nickname },
+            })
+            return user
+        },
         
         async findUserByEmail(email:string) {
             const user = await prismaClient.user.findFirst({
@@ -117,11 +123,43 @@ export function createUserRepository() {
             })
             return user
         },
-        async setAvatar() {
-
+        async findUserAvatar (userId: number) {
+            const data = await prismaClient.user.findUnique({
+                where: {id: userId},
+                select: {avatarUrl: true}
+            })
+            return data
         },
-        async setProfileCover() {
-
-        }
+        async setAvatar(userId: number, avatarUrl: string) {
+            const avatarPath = await prismaClient.user.update({
+                where: { id: userId },
+                data: { avatarUrl: avatarUrl },
+                select: { avatarUrl: true }
+            })
+            return avatarPath.avatarUrl
+        },
+        async setProfileCover(userId: number, profileCoverUrl: string) {
+            const profileCoverPath = await prismaClient.user.update({
+                where: { id: userId },
+                data: { profileCoverUrl: profileCoverUrl },
+                select: { profileCoverUrl: true }
+            })
+            return profileCoverPath.profileCoverUrl
+        },
+        async findUserCover(userId: number) {
+            const data = await prismaClient.user.findUnique({
+                where: {id: userId},
+                select: {profileCoverUrl: true}
+            })
+            return data
+        },
+        async renameUser(userId: number, name:string) {
+            const res = await prismaClient.user.update({
+                where: {id: userId},
+                data: {name: name},
+                select: {name: true}
+            })
+            return res.name
+        },
     }
 }

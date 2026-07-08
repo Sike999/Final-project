@@ -1,12 +1,12 @@
 import SearchBar from "../ui/bars/Search"
-import ActionButton from "../ui/buttons/Action"
+import { ActionButton } from "../ui/buttons/Action"
 import { Link } from 'react-router-dom';
 import ProfileButton from "../ui/buttons/ProfileButton"
 import { TfiControlShuffle } from "react-icons/tfi";
 import { IoIosHeartEmpty } from "react-icons/io";
 export default function Header() {
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 mt-[16px] px-[40px] grid grid-cols-3 items-center">
+        <header className="fixed max-w-[1920px] top-0 left-0 right-0 z-50 mt-[16px] px-[40px] grid grid-cols-3 items-center">
             <Link to={'/'}>
                 <p className="heading-primary text-left">WAVY</p>
             </Link>

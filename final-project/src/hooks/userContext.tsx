@@ -4,11 +4,11 @@ import { type AuthUser } from '../types'
 
 
 type UserState = {
-    user: AuthUser | null;
-    isLoading: boolean;
-    setUser: (user: AuthUser | null) => void;
-    setLoading: (isLoading: boolean) => void;
-    logout: () => void;
+    user: AuthUser | null
+    isLoading: boolean
+    setUser: (user: AuthUser | null) => void
+    setLoading: (isLoading: boolean) => void
+    logout: () => void
 }
 
 export const useUserStore = create<UserState>()(

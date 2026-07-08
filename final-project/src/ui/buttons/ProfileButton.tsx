@@ -35,7 +35,7 @@ export default function ProfileButton({  }:{  }) {
                     <BiUser color="white" size={22}/>
                 </div>
             ) : (
-                <img src={user?.avatarUrl} className="hover:bg-white/10 hover:cursor-pointer w-[45px] h-[45px] rounded-[90px] border-1 border-white"/>
+                <img src={user?.avatarUrl} className="hover:bg-white/10 hover:cursor-pointer w-[45px] h-[45px] object-cover object-center rounded-[90px] border-1 border-white"/>
             )}
         </div>
         {showContext &&  (
