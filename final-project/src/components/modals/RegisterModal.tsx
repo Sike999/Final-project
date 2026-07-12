@@ -1,13 +1,16 @@
-import { IoCloseOutline } from "react-icons/io5";
-import { useCallback } from "react";
+import { IoCloseOutline, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
+import { useCallback, useState } from "react";
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from "../../hooks/useAuth";
 import { type RegisterFormData,registerSchema } from "../../schemas/authSchemas";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-export default function RegisterModal({ onClose } : { onClose:() => void }) { 
+export default function RegisterModal({ onClose } : { onClose:() => void }) {
     const { register:regUser, loading, } = useAuth()
+    const navigate = useNavigate()
+    const [showPassword, setShowPassword] = useState(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
     const {
         register,
@@ -32,13 +35,17 @@ export default function RegisterModal({ onClose } : { onClose:() => void }) {
         try {
             await regUser(data.email,data.name,data.password,role,data.nickname)
             reset()
-            onClose()
-        } 
+            navigate('/profile')
+        }
         catch(err: any) {
             const errorMessage = err.response?.data?.error || 'Registration failed'
             setError('root.serverError', { message: errorMessage })
-        }   
-    },[reset,setError])
+        }
+    },[reset,setError,navigate])
+
+    const toggleShowPassword = useCallback(() => setShowPassword((prev) => !prev), [])
+    const toggleShowConfirmPassword = useCallback(() => setShowConfirmPassword((prev) => !prev), [])
+
     return (
         <form onSubmit={handleSubmit(submit)}>
         <div className="max-w-[506px] bg-[#92CC0D]/45 flex flex-col items-center justify-center gap-[14px] border-1 border-white px-[70px] py-[20px]" >
@@ -63,12 +70,22 @@ export default function RegisterModal({ onClose } : { onClose:() => void }) {
                 {...register('email')} aria-invalid={!!errors.email} aria-describedby="email-error"/>
                 {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
 
-            <input type="password" placeholder="Password" className="buttonMenu formInput" 
-                {...register('password')} aria-invalid={!!errors.password} aria-describedby="password-error"/>
+            <div className="relative w-[342px]">
+                <input type={showPassword ? 'text' : 'password'} placeholder="Password" className="buttonMenu formInput pr-[50px]"
+                    {...register('password')} aria-invalid={!!errors.password} aria-describedby="password-error"/>
+                <button type="button" onClick={toggleShowPassword} className="absolute right-[16px] top-1/2 -translate-y-1/2 hover:cursor-pointer">
+                    {showPassword ? <IoEyeOffOutline color="white" size={22} /> : <IoEyeOutline color="white" size={22} />}
+                </button>
+            </div>
                 {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
 
-            <input type="password" placeholder="Confirm password" className="buttonMenu formInput" 
-                {...register('confirmPassword')} aria-invalid={!!errors.confirmPassword} aria-describedby="confirmPassword-error"/>
+            <div className="relative w-[342px]">
+                <input type={showConfirmPassword ? 'text' : 'password'} placeholder="Confirm password" className="buttonMenu formInput pr-[50px]"
+                    {...register('confirmPassword')} aria-invalid={!!errors.confirmPassword} aria-describedby="confirmPassword-error"/>
+                <button type="button" onClick={toggleShowConfirmPassword} className="absolute right-[16px] top-1/2 -translate-y-1/2 hover:cursor-pointer">
+                    {showConfirmPassword ? <IoEyeOffOutline color="white" size={22} /> : <IoEyeOutline color="white" size={22} />}
+                </button>
+            </div>
                 {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword.message}</p>}
 
             <button type="submit" className="buttonMenu px-[20px] rounded-[44px] w-[342px] h-[50px] mt-[10px] hover:cursor-pointer hover:bg-white/10" disabled={loading}>

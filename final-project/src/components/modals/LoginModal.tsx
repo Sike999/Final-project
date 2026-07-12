@@ -1,13 +1,15 @@
-import { IoCloseOutline } from "react-icons/io5";
-import { useCallback } from "react";
+import { IoCloseOutline, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
+import { useCallback, useState } from "react";
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from "../../hooks/useAuth";
 import { type LoginFormData, loginSchema } from "../../schemas/authSchemas";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-export default function LoginModal({ onClose } : { onClose:() => void }) { 
+export default function LoginModal({ onClose } : { onClose:() => void }) {
     const { login, loading, } = useAuth()
+    const navigate = useNavigate()
+    const [showPassword, setShowPassword] = useState(false)
     const {
         register,
         handleSubmit,
@@ -24,13 +26,16 @@ export default function LoginModal({ onClose } : { onClose:() => void }) {
         try {
             await login(data.email,data.password)
             reset()
-            onClose()
-        } 
+            navigate('/profile')
+        }
         catch(err: any) {
             const errorMessage = err.response?.data?.error || 'Registration failed'
             setError('root.serverError', { message: errorMessage })
-        }   
-    },[reset,setError])
+        }
+    },[reset,setError,navigate])
+
+    const toggleShowPassword = useCallback(() => setShowPassword((prev) => !prev), [])
+
     return (
         <form onSubmit={handleSubmit(submit)}>
         <div className="max-w-[506px] bg-[#92CC0D]/45 flex flex-col items-center justify-center gap-[14px] border-1 border-white px-[70px] py-[20px]" >
@@ -43,8 +48,13 @@ export default function LoginModal({ onClose } : { onClose:() => void }) {
                 {...register('email')} aria-invalid={!!errors.email} aria-describedby="email-error"/>
                 {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
 
-            <input type="password" placeholder="Password" className="buttonMenu formInput" 
-                {...register('password')} aria-invalid={!!errors.password} aria-describedby="password-error"/>
+            <div className="relative w-[342px]">
+                <input type={showPassword ? 'text' : 'password'} placeholder="Password" className="buttonMenu formInput pr-[50px]"
+                    {...register('password')} aria-invalid={!!errors.password} aria-describedby="password-error"/>
+                <button type="button" onClick={toggleShowPassword} className="absolute right-[16px] top-1/2 -translate-y-1/2 hover:cursor-pointer">
+                    {showPassword ? <IoEyeOffOutline color="white" size={22} /> : <IoEyeOutline color="white" size={22} />}
+                </button>
+            </div>
                 {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
 
             <button type="submit" className="buttonMenu px-[20px] rounded-[44px] w-[342px] h-[50px] mt-[10px] hover:cursor-pointer hover:bg-white/10" disabled={loading}>

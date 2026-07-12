@@ -161,5 +161,34 @@ export function createUserRepository() {
             })
             return res.name
         },
+        async saveLastPlayed(userId: number, trackId: number, progress: number) {
+            await prismaClient.user.update({
+                where: { id: userId },
+                data: { lastPlayedTrackId: trackId, lastPlayedProgress: progress },
+                select: { id: true },
+            })
+        },
+        async getLastPlayed(userId: number) {
+            return await prismaClient.user.findUnique({
+                where: { id: userId },
+                select: { lastPlayedTrackId: true, lastPlayedProgress: true },
+            })
+        },
+        async findPublicProfile(userId: number) {
+            return await prismaClient.user.findUnique({
+                where: { id: userId },
+                select: { id: true, name: true, nickname: true, role: true, avatarUrl: true, profileCoverUrl: true },
+            })
+        },
+        async searchArtists(query: string, limit: number) {
+            return await prismaClient.user.findMany({
+                where: {
+                    role: 'artist',
+                    nickname: { contains: query, mode: 'insensitive' },
+                },
+                take: limit,
+                select: { id: true, nickname: true, avatarUrl: true },
+            })
+        },
     }
 }

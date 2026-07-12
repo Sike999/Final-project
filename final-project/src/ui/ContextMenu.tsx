@@ -24,7 +24,7 @@ export default function ContextMenu({ show, setShow, parentRef, tailwindStyles, 
     },[show])
 
     return createPortal(
-        <div className={tailwindStyles}>
+        <div className={`${tailwindStyles} z-50`}>
             {children}
         </div>,
         parentRef.current!

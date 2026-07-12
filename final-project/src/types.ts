@@ -40,8 +40,13 @@ export type TrackData = {
 
 export type FetchTrackData = {
   title: string,
-  coverUrl: File
-  artists: string[] | []
+  coverUrl: string
+  fileKey: string
+  artists: {
+    id: number,
+    nickname: string
+  }[]
+  playCount: number,
   duration: number,
   id: number,
   isLiked: boolean,
@@ -76,8 +81,42 @@ export type LikedTrack = {
         name: string
         nickname: string | null
     }
-    artists: string[]
+    artists: {
+      id: number,
+      nickname: string
+    }[]
     isLiked: true
+    fileKey: string
 };
 
 export type LikedTrackData = LikedTrack[]
+
+export type HistoryTrack = {
+    id: number
+    title: string
+    duration: number
+    playCount: number
+    coverUrl: string | null
+    uploadedBy: {
+        id: number
+        nickname: string | null
+    }
+    fileKey: string
+    artists: {
+      id: number,
+      nickname: string
+    }[]
+    isLiked: boolean
+    listenedAt: string
+}
+
+export type HistoryList = HistoryTrack[]
+
+export type PublicProfile = {
+    id: number
+    name: string
+    nickname: string | null
+    role: Role
+    avatarUrl: string | null
+    profileCoverUrl: string | null
+}

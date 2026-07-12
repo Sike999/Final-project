@@ -1,6 +1,7 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3'
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import crypto from 'crypto'
+import { Readable } from 'stream';
 
 const minioClient = new S3Client({
     region: 'us-east-1',
@@ -46,4 +47,48 @@ export async function getSignedFileUrl(key: string, expiresIn: number = 3600 * 2
     return getSignedUrl(minioClient, command, { expiresIn })
 }
 
-export { minioClient };
+
+
+export async function getTrackStream(fileKey: string) {
+    const command = new GetObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: fileKey,
+    });
+
+    const response = await minioClient.send(command);
+    return {
+        stream: response.Body as Readable,
+        contentLength: response.ContentLength || 0,
+        contentType: response.ContentType || 'audio/mpeg',
+        metadata: response.Metadata || {},
+        lastModified: response.LastModified,
+    };
+}
+
+export async function getObjectSize(fileKey: string): Promise<number> {
+    const command = new HeadObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: fileKey,
+    });
+
+    const response = await minioClient.send(command)
+    return response.ContentLength || 0
+}
+
+export async function getTrackRangeStream(fileKey: string, rangeHeader: string) {
+    const command = new GetObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: fileKey,
+        Range: rangeHeader,
+    });
+
+    const response = await minioClient.send(command)
+    return {
+        stream: response.Body as Readable,
+        contentRange: response.ContentRange || '',
+        contentLength: response.ContentLength || 0,
+        contentType: response.ContentType || 'audio/mpeg',
+    }
+}
+
+export { minioClient }

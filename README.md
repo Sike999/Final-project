@@ -5,13 +5,11 @@
 
 | Слой | Технологии |
 |------|------------|
-| Front | React, TypeScript, React Router, Zustand, Zod, TailwindCSS, React Hook Form, Axios, Web Audio API, Audio Context, |
-| Backend | node.js, fastify, Redis, JWT, Prisma, Zod, fluent-ffmpeg, Multer |
-| Database | PostgreSQL 16 |
+| Front | React, TypeScript, React Router, Zustand, Zod, TailwindCSS, React Hook Form, Axios, Web Audio API, |
+| Backend | node.js, fastify, JWT, Prisma, Zod |
+| Database | PostgreSQL 16, MINIO |
 | Инфраструктура | Docker |
-| Документация	 | Swagger |
 | Тесты | Jest, Supertest |
-| Доп. API |  |
 
 ## Описание проекта
 
@@ -20,7 +18,7 @@
 
 ### Целевая аудитория
 * Лица любого пола от 20 до 50 лет которые увлекаются прослушиванием музыки или игрой на музыкальных инструментах 
-* Водители приор которые любят включать музыку на всю среди ночи
+* Водители приор которые любят включать музыку на всю посреди ночи
 ## Ключевые экраны и функциональность
 Для клиента 
 | Экран | Что можно делать |
@@ -34,16 +32,13 @@
 | Станция по жанру | Выбор жанра и последующее прослушивание треков подобранных сервисом |
 
 
-Для админа: Все вышеперечисленные экраны +
-| Экран | Что можно делать |
-|-------|------------------|
-| Admin-панель | Администрирование треков, управление пользователями |
-
-### Уникальные фичи 
+### Основные фичи 
 1. Синхронное прослушивание
 2. Поиск по исполнителям и трекам
 3. Радио-станция по выбранному жанру
 4. Создание плейлистов
+5. Хранение истории прослушиваний
+6. Загрузка треков
 
 ## Сущности системы
 | Сущность | Что можно делать |
@@ -64,9 +59,26 @@
 ## Архитектура системы + User story map + Road map (не вмещается в readme файл)
 ## https://miro.com/welcomeonboard/aGJOL2NxTEJGZThxWmNhbm1FNUM0QmQ2cDk4Rjg3K2dnMmZKWVhlYVl0ZWVXWjd5UC9YUGJ1OXBWcmlrVTFGbWdDUS9XclRaYTJUNkpiMTRJSy80cThleHhmSmQrbGgvUlE0SnhHVWozT3FiKzBVREVYNDh3NFduNWwxSFB1R3d0R2lncW1vRmFBVnlLcVJzTmdFdlNRPT0hdjE=?share_link_id=371525251382
 
-## Переменные окружения 
+## Переменные окружения
+    Находятся в .envExample
 ## Как запустить проект
-## Переменные окружения 
+Всё поднимается одной командой из корня репозитория:
+```
+docker compose up --build
+```
+Это поднимает Postgres, MinIO (+ автоматически создаёт бакет `wavy` и делает его публично читаемым), применяет Prisma-миграции и запускает бэкенд и фронтенд.
+* Фронтенд: http://localhost:5173
+* Бэкенд: http://localhost:3000
+* MinIO-консоль: http://localhost:9001 (minioadmin / minioadmin123)
+
+Остановить: `docker compose down` (добавить `-v`, чтобы снести данные Postgres/MinIO).
+
+## Тесты (бэкенд)
+```
+cd music-streaming-backend
+npm test
+```
+Юнит-тесты на Jest (`test/jest/`) и интеграционные на Supertest (`test/supertest/`) не требуют поднятой БД/MinIO — приложение собирается через `fastify.ready()`, но ни один из тестов не выполняет реальных запросов к Postgres/MinIO.
 
 ## Примерная структура проекта
 ```plain

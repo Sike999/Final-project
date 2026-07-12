@@ -8,7 +8,9 @@
     "test": "test"
   },
   "scripts": {
-    "test": "npm run build:ts && tsc -p test/tsconfig.json && FASTIFY_AUTOLOAD_TYPESCRIPT=1 node --test --experimental-test-coverage --loader ts-node/esm test/**/*.ts",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch",
+    "test:legacy": "npm run build:ts && tsc -p test/tsconfig.json && FASTIFY_AUTOLOAD_TYPESCRIPT=1 node --test --experimental-test-coverage --loader ts-node/esm test/**/*.ts",
     "start": "npm run build:ts && fastify start -l info dist/app.js",
     "build:ts": "tsc",
     "watch:ts": "tsc -w",
@@ -28,6 +30,7 @@
     "@fastify/sensible": "^6.0.0",
     "@fastify/static": "^9.1.3",
     "@fastify/type-provider-zod": "^1.0.0",
+    "@fastify/websocket": "^11.3.0",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcrypt": "^6.0.0",
@@ -43,11 +46,17 @@
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/ioredis": "^4.28.10",
+    "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.9.3",
+    "@types/supertest": "^7.2.0",
     "c8": "^11.0.0",
     "concurrently": "^9.0.0",
+    "cross-env": "^10.1.0",
     "fastify-tsconfig": "^3.0.0",
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2",
+    "ts-jest": "^29.4.11",
     "ts-node": "^10.4.0",
     "tsx": "^4.22.4",
     "typescript": "~5.9.2"
