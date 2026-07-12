@@ -3,9 +3,14 @@ import RootLayout from "../components/layout/RootLayout";
 import Main from '../pages/Main'
 import NotFoundPage from "../pages/NotFoundPage";
 import Profile from "../pages/Profile";
+import Artist from "../pages/Artist";
 import AddAlbumModal from "../components/modals/AddAlbumModal";
 import AddTrackModal from "../components/modals/AddTrackModal";
 import Portal from "../components/Portal";
+import { requireRole } from "./requireRole";
+import Favourites from "../pages/Favourites";
+import AlbumPage from "../pages/AlbumPage";
+import Sync from "../pages/Sync";
 
 export const router = createBrowserRouter([
     
@@ -37,8 +42,9 @@ export const router = createBrowserRouter([
                 <Profile />
             ),
             children: [
-                { path: 'addTrack', element: <Portal onClose={() => {}}> <AddTrackModal /> </Portal> },
+                { path: 'addTrack', loader: requireRole(['artist']), element: <Portal onClose={() => {}}> <AddTrackModal /> </Portal> },
                 { path: 'addAlbum', element: <Portal onClose={() => {}}> <AddAlbumModal /> </Portal> },
+                
             ],
         },
         {
@@ -47,34 +53,44 @@ export const router = createBrowserRouter([
             [{
                 index:true,
                 element: (
-                <>
-                </>
+                <NotFoundPage />
                 )
             },
             {
-                path:'artistId',
+                path:':artistId',
                 element:(
-                    <></>
+                    <Artist />
                 )
             }]
         },
         {
-            path:'album',
-            children : 
+            path: 'albums',
+            children: 
             [{
-                index: true,
-                element:(
-                    <></>
+                index:true,
+                element: (
+                <NotFoundPage />
                 )
             },
             {
                 path:':albumId',
-                element: (
-                    <></>
+                element:(
+                    <AlbumPage />
                 )
-            }
-            ]
+            }]
         },
+        {
+            path:'favourites',
+            element: (
+                <Favourites />
+            )
+        },
+        {
+            path:'sync',
+            element: (
+                <Sync />
+            )
+        }
         ],},
         {
             path: '*',

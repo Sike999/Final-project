@@ -159,5 +159,23 @@ export const userService = () => {
         }
     }, [user])
 
-    return {setAvatar, setProfileCover, createTrack, createAlbum, resetName, getTotalPlays, loading, error}
+    const fetchPublicProfile = useCallback(async (userId: number) => {
+        if (!user) {
+            setError(['User not found'])
+            return null
+        }
+        setLoading(true)
+        setError(null)
+        try {
+            const response = await userApi.fetchPublicProfile(userId)
+            return response.data
+        } catch (err: any) {
+            setError([err.response?.data?.error || 'Failed to fetch profile'])
+            return null
+        } finally {
+            setLoading(false)
+        }
+    }, [user])
+
+    return {setAvatar, setProfileCover, createTrack, createAlbum, resetName, getTotalPlays, fetchPublicProfile, loading, error}
 }

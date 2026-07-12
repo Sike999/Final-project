@@ -5,12 +5,14 @@ import { useForm } from 'react-hook-form'
 import { userService } from "../../hooks/userService";
 import { type AlbumFormData, albumSchema } from "../../schemas/authSchemas";
 import { useNavigate } from "react-router-dom";
+import { useUserStore } from "../../hooks/userContext";
 
 export default function AddAlbumModal({  }) {
     const { createAlbum, error: servError, loading } = userService()
     const [file, setFile] = useState<File | null>(null)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null)
     const navigate = useNavigate()
+    const user = useUserStore((state) => state.user)
 
     const onClose = useCallback(() => {
         navigate('/profile')
@@ -67,7 +69,7 @@ export default function AddAlbumModal({  }) {
         <form onSubmit={handleSubmit(submit)}>
             <div className="max-w-[600px] bg-[#92CC0D]/45 flex flex-col items-center gap-[14px] border-1 border-white px-[70px] py-[20px]">
                 <IoCloseOutline size={36} onClick={onClose} color="white" className="ml-[500px] hover:cursor-pointer" />
-                <p className="heading-primary text-[50px]">ALBUM</p>
+                <p className="heading-primary text-[50px]">{user?.role === 'artist' ? 'ALBUM' : 'PLAYLIST'}</p>
                 
                 <legend className="text-[#FFFFFF]/80 flex justify-start w-[342px] ">
                     <p className="pl-[20px]">Cover</p>

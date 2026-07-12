@@ -1,10 +1,12 @@
 import fastify, { type FastifyPluginAsync } from "fastify"
 import { authMiddleware } from "../../middleware/auth.middleware.ts"
-import { uploadFile, deleteFile, getSignedFileUrl } from "../../utils/minioClient.ts"
+import { uploadFile } from "../../utils/minioClient.ts"
 import { createUserRepository } from "../../repositories/usersRepo.ts"
 import { createPlaylistsRepository } from "../../repositories/playlistsRepo.ts"
 import { createTracksRepository } from "../../repositories/tracksRepo.ts"
 import { getAudioDuration } from "../../utils/trackMetadata.ts"
+import * as userService from "../../services/userService.ts"
+
 
 export interface PlaylistBody {
     name: string,
@@ -21,97 +23,38 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.post('/avatar', {
         preHandler: authMiddleware,
     }, async (req, rep) => {
-        try{
-            const data = await req.file()
-            if (!data) {
-                return rep.code(400).send({message:'No file provided'})
-            }
-
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png']
-            if (!allowedTypes.includes(data.mimetype)) {
-                return rep.code(400).send({ error: 'Invalid file type' })
-            }
-
-            if (data.file.bytesRead > 5 * 1024 * 1024) {
-                return rep.code(400).send({ error: 'File too large (max 5MB)' })
-            }
-
-            const buffer = await data.toBuffer()
-            const ext = data.filename.split('.').pop() || 'jpg'
-            const fileName = `${req.user!.userId}-avatar.${ext}`
-            
-            const fileKey = await uploadFile(buffer, fileName, data.mimetype, 'avatars')
-
-            const oldCover = await userRepository.findUserAvatar(req.user!.userId)
-            if (oldCover && oldCover.avatarUrl) {
-                const oldKey = oldCover.avatarUrl.replace(`/${process.env.MINIO_BUCKET}/`, '')
-                try {
-                    await deleteFile(oldKey.replace(`/${process.env.MINIO_BUCKET}/`,''))
-                } catch (e) {
-                    console.warn('Old avatar not found:', oldKey);
-                }
-            }
-            
-            const newAvatarUrl = await userRepository.setAvatar(req.user!.userId,fileKey.replace(`/${process.env.MINIO_BUCKET}`,''))
-            if (newAvatarUrl) {
-                const signedUrl = await getSignedFileUrl(newAvatarUrl)
-                return rep.send(signedUrl)
-            }
-            
+        const data = await req.file()
+        if (!data) {
+            return rep.code(400).send({ message: 'No file provided' })
         }
-        catch(err) {
-            return rep.code(500).send({ error: err })
-        } 
 
+        const signedUrl = await userService.uploadAvatar(req.user!.userId, {
+            mimetype: data.mimetype,
+            filename: data.filename,
+            buffer: await data.toBuffer(),
+        })
+
+        return rep.send(signedUrl)
     })
 
     fastify.post('/profileCover', {
         preHandler: authMiddleware,
     }, async (req, rep) => {
-        try{
-            const data = await req.file()
-            if (!data) {
-                return rep.code(400).send({message:'No file provided'})
-            }
-
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png']
-            if (!allowedTypes.includes(data.mimetype)) {
-                return rep.code(400).send({ error: 'Invalid file type' })
-            }
-
-            if (data.file.bytesRead > 5 * 1024 * 1024) {
-                return rep.code(400).send({ error: 'File too large (max 5MB)' })
-            }
-
-            const buffer = await data.toBuffer()
-            const ext = data.filename.split('.').pop() || 'jpg'
-            const fileName = `${req.user!.userId}-profileCover.${ext}`
-            
-            const fileKey = await uploadFile(buffer, fileName, data.mimetype, 'profileCovers')
-
-            const oldCover = await userRepository.findUserCover(req.user!.userId)
-            if (oldCover && oldCover.profileCoverUrl) {
-                const oldKey = oldCover.profileCoverUrl.replace(`/${process.env.MINIO_BUCKET}/`, '')
-                try {
-                    await deleteFile(oldKey.replace(`/${process.env.MINIO_BUCKET}/`,''))
-                } catch (e) {
-                    console.warn('Old cover not found:', oldKey)
-                }
-            }
-            
-            const newCoverUrl = await userRepository.setProfileCover(req.user!.userId,fileKey.replace(`/${process.env.MINIO_BUCKET}/`,''))
-            if (newCoverUrl) {
-                const signedUrl = await getSignedFileUrl(newCoverUrl)
-                return rep.send(signedUrl)
-            }
-            
+        const data = await req.file()
+        if (!data) {
+            return rep.code(400).send({ message: 'No file provided' })
         }
-        catch(err) {
-            return rep.code(500).send({ error: err })
-        } 
 
+        const signedUrl = await userService.uploadProfileCover(req.user!.userId, {
+            mimetype: data.mimetype,
+            filename: data.filename,
+            buffer: await data.toBuffer(),
+        })
+
+        return rep.send(signedUrl)
     })
-    fastify.post<{ Body: { name: string } }>('/rename', 
+
+    fastify.post<{ Body: { name: string } }>('/rename',
         {
             preHandler: authMiddleware,
             schema: {
@@ -119,19 +62,14 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
                     type: 'object',
                     required: ['name'],
                     properties: {
-                        name: { type:'string', minLength: 2, maxLength: 100 }
+                        name: { type: 'string', minLength: 2, maxLength: 100 }
                     }
                 }
             }
         },
-        async(req,rep) => {
-            try {
-                const name = await userRepository.renameUser(req.user!.userId,req.body.name)
-                rep.send(name)
-            }
-            catch(err) {
-                rep.status(500).send({ error: 'Failed to rename user' })
-            }
+        async (req, rep) => {
+            const name = await userService.renameUser(req.user!.userId, req.body.name)
+            return rep.send(name)
         }
     )
 
@@ -256,6 +194,21 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
                 return rep.code(400).send({ error: 'Title must be at least 2 characters' })
             }
 
+            const featuredArtistIds: number[] = []
+            if (features && features.trim() !== '') {
+                const featureNames = features.split(',').map(f => f.trim()).filter(Boolean);
+
+                for (const nickname of featureNames) {
+                    const featuredUser = await userRepository.findUserByNickname(nickname);
+                    if (!featuredUser) {
+                        return rep.code(400).send({
+                            error: `Featured artist "${nickname}" not found`
+                        });
+                    }
+                    featuredArtistIds.push(featuredUser.id)
+                }
+            }
+
             const allowedAudioTypes = ['audio/mpeg']
             const allowedImageTypes = ['image/jpeg', 'image/png', 'image/jpg']
 
@@ -269,9 +222,6 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
             const mp3Ext = mp3Filename.split('.').pop() || 'mp3'
             const mp3FileName = `${title}-${uploadedById}-track.${mp3Ext}`
             const mp3Key = await uploadFile(mp3Buffer, mp3FileName, mp3Mimetype, 'tracks')
-
-            
-
 
             const duration = await getAudioDuration(mp3Buffer)
 
@@ -305,19 +255,8 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
                 await playlistsRepository.addTrackToPlaylist(playlistId, track.id)
             }
 
-            if (features) {
-                try {
-                    const featureNames = features.split(',').map(f => f.trim())
-                    for (const nickname of featureNames) {
-                        const user = await userRepository.findUserByNickname(nickname)
-                        if (user) {
-                            await tracksRepository.addArtistToTrack(track.id, user.id)
-                        }
-                    }
-                }
-                catch(err) {
-                    rep.code(400).send('Feature not found')
-                }
+            for (const artistId of featuredArtistIds) {
+                await tracksRepository.addArtistToTrack(track.id, artistId)
             }
 
             return rep.code(201).send({
@@ -338,6 +277,21 @@ const userRoutes: FastifyPluginAsync = async (fastify) => {
         const artistId = parseInt(req.params.artistId, 10)
         const total = await tracksRepository.getTotalPlaysByArtist(artistId)
         return reply.send({ total })
+    })
+
+    fastify.get<{ Querystring: { q: string } }>('/search', {
+        preHandler: authMiddleware,
+    }, async (req, rep) => {
+        const artists = await userService.searchArtists(req.query.q || '')
+        return rep.send(artists)
+    })
+
+    fastify.get<{ Params: { userId: string } }>('/:userId', {
+        preHandler: authMiddleware,
+    }, async (req, rep) => {
+        const userId = parseInt(req.params.userId, 10)
+        const profile = await userService.getPublicProfile(userId)
+        return rep.send(profile)
     })
 }
 

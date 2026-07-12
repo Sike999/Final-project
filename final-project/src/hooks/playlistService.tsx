@@ -27,7 +27,7 @@ export const playlistService = () => {
         }
     },[user])
 
-    const fetchUserTracksByPlaylist = useCallback(async (userId: number, playlistId: number) => {
+    const fetchPlaylist = useCallback(async (userId: number) => {
         if (!user) {
             setError(['User not found'])
             return null
@@ -36,7 +36,7 @@ export const playlistService = () => {
         setError(null)
 
         try {
-            const responce = await playlistApi.fetchUserTracksByPlaylist(userId,playlistId)
+            const responce = await playlistApi.fetchPlaylist(userId)
             return responce.data
         }
         catch (err: any) {
@@ -46,5 +46,53 @@ export const playlistService = () => {
         }
     },[user])
 
-    return {fetchPlaylists, fetchUserTracksByPlaylist, loading, error}
+    const deletePlaylist = useCallback(async (playlistId: number) => {
+        if (!user) {
+            setError(['User not found'])
+            return false
+        }
+
+        try {
+            await playlistApi.deletePlaylist(playlistId)
+            return true
+        }
+        catch (err: any) {
+            setError([err.response?.data?.error || 'Failed to delete playlist'])
+            return false
+        }
+    },[user])
+
+    const toggleVisibility = useCallback(async (playlistId: number) => {
+        if (!user) {
+            setError(['User not found'])
+            return null
+        }
+
+        try {
+            const { data } = await playlistApi.toggleVisibility(playlistId)
+            return data.isPublic as boolean
+        }
+        catch (err: any) {
+            setError([err.response?.data?.error || 'Failed to update playlist visibility'])
+            return null
+        }
+    },[user])
+
+    const addTrackToPlaylist = useCallback(async (playlistId: number, trackId: number) => {
+        if (!user) {
+            setError(['User not found'])
+            return false
+        }
+
+        try {
+            await playlistApi.addTrackToPlaylist(playlistId, trackId)
+            return true
+        }
+        catch (err: any) {
+            setError([err.response?.data?.error || 'Failed to add track to playlist'])
+            return false
+        }
+    },[user])
+
+    return {fetchPlaylists, fetchPlaylist, deletePlaylist, toggleVisibility, addTrackToPlaylist, loading, error}
 }

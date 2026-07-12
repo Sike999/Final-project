@@ -21,6 +21,8 @@ model User {
     role Role @default(listener)
     profileCoverUrl String? @db.VarChar(550) @map("profile_cover_url")
     avatarUrl String? @db.VarChar(550) @map("avatar_url")
+    lastPlayedTrackId Int? @map("last_played_track_id")
+    lastPlayedProgress Int @default(0) @map("last_played_progress")
     createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
     updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
@@ -111,14 +113,15 @@ model Likes {
 
 model SyncRoom {
     id Int @id @default(autoincrement())
-    currentTrackId Int @map("current_track_id")
+    inviteCode String @unique @default(cuid()) @map("invite_code")
+    currentTrackId Int? @map("current_track_id")
     name String @db.VarChar(150)
-    currentTime Int @map("current_time")
+    currentTime Int @default(0) @map("current_time")
     isPlaying Boolean @default(false) @map("is_playing")
     leaderId Int @map("leader_id")
     createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-    track Track @relation(fields: [currentTrackId], references: [id])
+    track Track? @relation(fields: [currentTrackId], references: [id])
     leader User @relation(fields: [leaderId], references: [id])
     participants Participant[]
 
@@ -147,6 +150,7 @@ model ListeningHistory {
     user      User     @relation(fields: [userId], references: [id])
     track     Track    @relation(fields: [trackId], references: [id])
 
+    @@unique([userId, trackId])
     @@index([userId])
     @@index([trackId])
     @@index([listenedAt])
