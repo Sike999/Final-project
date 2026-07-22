@@ -11,6 +11,7 @@ import { requireRole } from "./requireRole";
 import Favourites from "../pages/Favourites";
 import AlbumPage from "../pages/AlbumPage";
 import Sync from "../pages/Sync";
+import ProtectedRoute from "../components/layout/ProtectedRoute";
 
 export const router = createBrowserRouter([
     
@@ -37,6 +38,9 @@ export const router = createBrowserRouter([
             )
         },
         {
+            element: <ProtectedRoute />,
+            children: [
+                {
             path:'profile',
             element: (
                 <Profile />
@@ -44,7 +48,6 @@ export const router = createBrowserRouter([
             children: [
                 { path: 'addTrack', loader: requireRole(['artist']), element: <Portal onClose={() => {}}> <AddTrackModal /> </Portal> },
                 { path: 'addAlbum', element: <Portal onClose={() => {}}> <AddAlbumModal /> </Portal> },
-                
             ],
         },
         {
@@ -53,7 +56,7 @@ export const router = createBrowserRouter([
             [{
                 index:true,
                 element: (
-                <NotFoundPage />
+                    <NotFoundPage />
                 )
             },
             {
@@ -69,7 +72,7 @@ export const router = createBrowserRouter([
             [{
                 index:true,
                 element: (
-                <NotFoundPage />
+                    <NotFoundPage />
                 )
             },
             {
@@ -91,6 +94,8 @@ export const router = createBrowserRouter([
                 <Sync />
             )
         }
+            ]
+        },
         ],},
         {
             path: '*',

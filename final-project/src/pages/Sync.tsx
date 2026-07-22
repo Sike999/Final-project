@@ -74,7 +74,7 @@ export default function Sync() {
     const currentRoom = ownedRooms.find((room) => room.id === syncRoomId)
 
     return (
-        <div className="text-white px-[40px] pt-[100px] mb-[30px] min-h-[1000px]">
+        <div className="text-white px-[40px] pt-[100px] mb-[30px] min-h-[800px]">
             <p className="font-bold text-[40px] mb-[30px]">SYNC LISTENING</p>
 
             {joinInviteCode && (
@@ -138,7 +138,7 @@ export default function Sync() {
 
             <div className="flex flex-col gap-[20px]">
                 {ownedRooms.length === 0 ? (
-                    <p className="text-white/50">You don't have any rooms yet</p>
+                    <p className="text-white/50 mt-[200px]">You don't have any rooms yet</p>
                 ) : (
                     <>
                     <p className="text-3xl">YOUR ROOMS</p>

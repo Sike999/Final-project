@@ -14,7 +14,7 @@ import ContextMenu from '../ui/ContextMenu';
 import { MdOutlineRadioButtonUnchecked } from "react-icons/md";
 import { MdOutlineRadioButtonChecked } from "react-icons/md";
 import { TfiControlShuffle } from "react-icons/tfi"
-import { PiMusicNote } from 'react-icons/pi';
+
 
 type AlbumTrack = {
     id: number
@@ -106,8 +106,8 @@ export default function AlbumPage(){
     }
 
     return(
-        <div className="text-white px-[40px] pt-[100px] mb-[30px]">
-            <div className='flex'>
+        <div className="text-white px-[40px] pt-[100px] mb-[100px]">
+            <div className='flex mb-[150px]'>
                 <img src={resolveCoverUrl(album.coverUrl)} className='w-[226px] h-[226px] rounded-[6px] object-cover object-center'/>
                 <div className='flex flex-col ml-[24px] items-start'>
                     <p className='text-[#FFFFFF]/50'>Album</p>
@@ -150,7 +150,7 @@ export default function AlbumPage(){
                     />
                 ))}
                 {(!album.tracks || album.tracks.length === 0) && (
-                    <p className="text-white/50 text-center">No tracks in this playlist</p>
+                    <p className="text-white/50 text-center py-[150px] px-[150px]">No tracks in this playlist</p>
                 )}
             </div>
 

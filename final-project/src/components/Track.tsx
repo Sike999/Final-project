@@ -102,7 +102,7 @@ export const Track = memo(({ width, url, name, artists, playCount, duration, isL
     },[user,deleteTrack])
 
     return (
-        <div className={`${width.outer} flex justify-between items-center`} onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter} >
+        <div className={`${width.outer} flex ${isHovered ? 'bg-[#1f1f1f]' : 'bg-[#111111]' } px-[10px] rounded-[10px] justify-between items-center`} onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter} >
             <div className="flex items-center gap-[16px]">
             {isHovered ? 
             (<ActionButton onClick={handlePlay} tailwindStyles="buttonMenu px-[20px] bg-[#91CB0D] rounded-full pr-[12px] pl-[13px] h-[45px] hover:cursor-pointer hover:bg-white/10">
@@ -111,7 +111,7 @@ export const Track = memo(({ width, url, name, artists, playCount, duration, isL
             : (<img src={url} className="w-[45px] h-[45px]"  draggable='false'/>)}
             
             <div className={`flex flex-col ${width.inner} items-start`}>
-                <p className="text-[24px] font-bold">{name}</p>
+                <p className="text-[24px] font-bold truncate">{name}</p>
                 <p className="text-[#9A9A9A]">
                 {artists.map((artist) => (
                     <Link to={`/artist/${artist.id}`} className="hover:underline">

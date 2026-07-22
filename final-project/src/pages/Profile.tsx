@@ -22,6 +22,7 @@ import type { TrackType } from "../hooks/tracksContext";
 import { resolveCoverUrl } from "../api";
 import { MdBlock } from "react-icons/md";
 import { Link } from "react-router-dom";
+import { BiUser } from "react-icons/bi";
 
 
 export default function Profile({  }) {
@@ -126,7 +127,8 @@ export default function Profile({  }) {
         )
         : (
             <div className=" bg-[#1E1E1E] flex items-center px-[40px] pt-[75px] gap-[52px]">
-                <img src={user?.avatarUrl} className="object-cover object-center rounded-full w-[252px] h-[252px]" draggable='false'/>
+                {user?.avatarUrl ? <img src={user?.avatarUrl} className="object-cover object-center rounded-full w-[252px] h-[252px]" draggable='false'/> 
+                : <BiUser color="white" size={252} className="border-[1px] rounded-full p-[20px]"/>}
                 <div className="flex flex-col mb-[50px]">
                     <p className="font-bold text-[200px]">{user?.name}</p>
                 </div>
@@ -196,7 +198,7 @@ export default function Profile({  }) {
                                         onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                         tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                         key={playlist.id}
-                                        urlPrefix={'http://localhost:9000'}
+                                        urlPrefix={import.meta.env.VITE_MINIO_URL}
                                         width="280px"
                                         height="280px"
                                         text={playlist.name}
@@ -216,7 +218,7 @@ export default function Profile({  }) {
                                     onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                     tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                     key={playlist.id}
-                                    urlPrefix={'http://localhost:9000'}
+                                    urlPrefix={import.meta.env.VITE_MINIO_URL}
                                     width="280px"
                                     height="280px"
                                     text={playlist.name}
@@ -238,7 +240,7 @@ export default function Profile({  }) {
                                         onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                         tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                         key={playlist.id}
-                                        urlPrefix={'http://localhost:9000'}
+                                        urlPrefix={import.meta.env.VITE_MINIO_URL}
                                         width="280px"
                                         height="280px"
                                         text={playlist.name}
@@ -258,7 +260,7 @@ export default function Profile({  }) {
                                     onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                     tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                     key={playlist.id}
-                                    urlPrefix={'http://localhost:9000'}
+                                    urlPrefix={import.meta.env.VITE_MINIO_URL}
                                     width="280px"
                                     height="280px"
                                     text={playlist.name}
@@ -356,7 +358,6 @@ export default function Profile({  }) {
                                     key={track.id}
                                     name={track.title}
                                     artists={track.artists}
-                                    playCount={track.playCount}
                                     duration={track.duration}
                                     isLiked={track.isLiked}
                                     queue={artistTracksQueue}
