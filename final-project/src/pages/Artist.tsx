@@ -109,7 +109,7 @@ export default function Artist() {
                                     onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                     tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                     key={playlist.id}
-                                    urlPrefix={'http://localhost:9000'}
+                                    urlPrefix={import.meta.env.VITE_MINIO_URL}
                                     width="280px"
                                     height="280px"
                                     text={playlist.name}
@@ -128,7 +128,7 @@ export default function Artist() {
                                 onClick={() => {navigate(`/albums/${playlist.id}`)}}
                                 tailwindStyles="hover:cursor-pointer rounded-[20px] hover:bg-[#191919]/80 p-[20px]"
                                 key={playlist.id}
-                                urlPrefix={'http://localhost:9000'}
+                                urlPrefix={import.meta.env.VITE_MINIO_URL}
                                 width="280px"
                                 height="280px"
                                 text={playlist.name}

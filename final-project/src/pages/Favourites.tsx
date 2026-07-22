@@ -11,6 +11,7 @@ import { usePlayerStore } from "../hooks/tracksContext"
 import type { TrackType } from "../hooks/tracksContext"
 import { resolveCoverUrl } from "../api"
 import { Link } from "react-router-dom"
+import { BiUser } from "react-icons/bi"
 
 type MappableTrack = {
     id: number
@@ -93,7 +94,8 @@ export default function Favourites() {
     return (
         <div className="text-white mb-[30px]">
             <div className=" bg-[#1E1E1E] flex items-center px-[40px] pt-[75px] gap-[52px]">
-                <img src={user?.avatarUrl} className="object-cover object-center rounded-full w-[252px] h-[252px]" draggable='false'/>
+                {user?.avatarUrl ? <img src={user?.avatarUrl} className="object-cover object-center rounded-full w-[252px] h-[252px]" draggable='false'/> 
+                                : <BiUser color="white" size={252} className="border-[1px] rounded-full p-[20px]"/>}
 
                 <div className="flex flex-col mb-[50px]">
                     <p className="font-bold text-[200px]">{user?.name}</p>

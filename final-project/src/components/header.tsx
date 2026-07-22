@@ -5,6 +5,7 @@ import ProfileButton from "../ui/buttons/ProfileButton"
 import { TfiControlShuffle } from "react-icons/tfi";
 import { IoIosHeartEmpty } from "react-icons/io";
 
+
 export default function Header() {
 
     return (
@@ -32,7 +33,6 @@ export default function Header() {
                     </Link>
                     <ProfileButton />
                 </div>
-                
         </header>
     )
 }

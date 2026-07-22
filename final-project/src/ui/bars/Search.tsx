@@ -98,7 +98,7 @@ export default function SearchBar(){
                             {tracks.map((track) => (
                                 <div key={`track-${track.id}`} onClick={handleResultClick}>
                                     <Track
-                                        width={{outer:'w-[540px]',inner:'w-[40px]'}}
+                                        width={{outer:'w-[570px]',inner:'w-[40px]'}}
                                         onDelete={handleTrackDelete}
                                         id={track.id}
                                         fileKey={track.fileKey}
